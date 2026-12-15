@@ -1,0 +1,627 @@
+/* =====================================================================
+   Unique Inventory — Obsidian & Gold theme (v2)
+   A pure override layer on top of style.css (loaded after it).
+   Tokens first, then component polish. Works with the built-in
+   html[data-theme=...] presets: they still override these tokens.
+   ===================================================================== */
+
+:root {
+  --font-text: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Vazirmatn", "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* accent: champagne gold */
+  --ac: 214, 176, 108;
+  --ac-text: #f1dcb0;
+  --ac-soft: 232, 205, 150;
+  --on-ac: #17120a;
+
+  /* text: warm white, AA on every surface below */
+  --text: 236, 233, 226;
+
+  /* surfaces: obsidian with a faint warm tint */
+  --glass: 17, 16, 20;
+  --glass-strong: 11, 10, 13;
+  --glass-subtle: 26, 24, 30;
+  --glass-deep: 7, 7, 9;
+  --slot-bg: 27, 25, 31;
+
+  /* rarity ramp (also used for the little tier bar on slots) */
+  --diff1: 160, 160, 170;
+  --diff2: 96, 150, 220;
+  --diff3: 176, 110, 240;
+  --diff4: 240, 192, 74;
+
+  --rf: 1.15;
+
+  /* semantic colours reused below */
+  --u-line: 255, 255, 255;
+  --u-ok: 74, 222, 128;
+  --u-warn: 250, 204, 21;
+  --u-bad: 248, 113, 113;
+  --u-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- global ---------- */
+body {
+  /* the old build glowed every glyph, which blurred small Persian text */
+  text-shadow: none !important;
+  letter-spacing: 0;
+}
+::selection { background: rgba(var(--ac), .35); color: #fff; }
+
+/* numbers: tabular so weight / counts do not jitter while updating */
+[class*="_count_"], [class*="_weightCurrent_"], [class*="_weightMax_"],
+[class*="_tabCount_"], [class*="_itemCountValue_"], [class*="_qtyInput_"],
+[class*="_statValue_"], [class*="_num_"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* thin, quiet scrollbars (CEF) */
+* { scrollbar-width: thin; scrollbar-color: rgba(var(--ac), .35) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(var(--ac), .3); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(var(--ac), .55); }
+
+/* ---------- visible keyboard focus (was missing everywhere) ---------- */
+button:focus-visible, input:focus-visible, [role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--ac)) !important;
+  outline-offset: 2px !important;
+}
+button:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- panels (glass) ---------- */
+.glass, .glass-strong {
+  background-color: rgba(var(--glass), .9) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 22%),
+    radial-gradient(120% 60% at 100% 0%, rgba(var(--ac), .07), transparent 60%) !important;
+  border: 1px solid rgba(var(--u-line), .09) !important;
+  border-radius: calc(18px * var(--rf) * .87) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.55),
+    0 2px 0 rgba(255,255,255,.04) inset,
+    0 0 0 1px rgba(0,0,0,.6) !important;
+}
+/* hairline gold top edge = the "premium" cue, one per panel */
+[class*="_panel_12nud_"], [class*="_panel_1la75_"] { position: fixed; }
+[class*="_panel_12nud_"]::before, [class*="_panel_1la75_"]::before {
+  content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--ac), .75), transparent);
+}
+
+/* panel headers */
+[class*="_header_12nud_"], [class*="_header_1la75_"] {
+  border-bottom: 1px solid rgba(var(--u-line), .07) !important;
+}
+
+/* ---------- item slots ---------- */
+[class*="_slot_ccyu9_"] {
+  background-color: rgba(var(--slot-bg), .85) !important;
+  border: 1px solid rgba(var(--u-line), .06) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+  transition: transform .16s var(--u-ease), border-color .16s ease, background-color .16s ease, box-shadow .16s ease !important;
+}
+[class*="_slot_ccyu9_"][class*="_filled_"]:hover,
+[class*="_slot_ccyu9_"][class*="_filled_"]:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(var(--ac), .55) !important;
+  background-color: rgba(var(--ac), .07) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 0 0 1px rgba(var(--ac), .25) !important;
+}
+[class*="_slot_ccyu9_"][class*="_empty_"] {
+  background-color: rgba(var(--slot-bg), .35) !important;
+  border-style: dashed !important;
+  border-color: rgba(var(--u-line), .05) !important;
+}
+[class*="_slot_ccyu9_"][class*="_dropTarget_"] {
+  border-color: rgb(var(--ac)) !important;
+  box-shadow: 0 0 0 2px rgba(var(--ac), .35), 0 0 24px rgba(var(--ac), .35) !important;
+}
+
+/* count badge: solid, readable, never overlapping the icon edge */
+[class*="_count_ccyu9_"], [class*="_count_czw55_"], [class*="_count_gd9lg_"] {
+  background: rgba(8, 8, 10, .82) !important;
+  color: #f4efe4 !important;
+  border: 1px solid rgba(var(--u-line), .12) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+
+/* item names: larger than the old 10px, clamped */
+[class*="_label_ccyu9_"], [class*="_label_czw55_"] {
+  font-size: .72rem !important;
+  color: rgba(var(--text), .86) !important;
+  font-weight: 500 !important;
+}
+
+/* ---------- tabs / segmented controls ---------- */
+[class*="_tabs_1la75_"] {
+  background: rgba(0,0,0,.28) !important;
+  border: 1px solid rgba(var(--u-line), .06) !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+}
+[class*="_tab_1la75_"] {
+  border-radius: 9px !important;
+  color: rgba(var(--text), .62) !important;
+  font-weight: 600 !important;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease !important;
+}
+[class*="_tab_1la75_"]:hover { color: rgb(var(--text)) !important; background: rgba(255,255,255,.04) !important; }
+[class*="_tab_1la75_"][class*="_tabActive_"] {
+  color: var(--ac-text) !important;
+  background: rgba(var(--ac), .13) !important;
+  border-color: rgba(var(--ac), .4) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset;
+}
+
+/* ---------- buttons ---------- */
+button { font-family: inherit; }
+[class*="_toggleBtn_"], [class*="_layoutBtn_"], [class*="_linkBtn_"],
+[class*="_selectAllSlot_"], [class*="_takeOffAll_"], [class*="_resetBtn_"] {
+  border-radius: 10px !important;
+  border: 1px solid rgba(var(--u-line), .1) !important;
+  background: rgba(255,255,255,.035) !important;
+  color: rgba(var(--text), .88) !important;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .12s ease !important;
+  cursor: pointer;
+}
+[class*="_toggleBtn_"]:hover, [class*="_layoutBtn_"]:hover, [class*="_linkBtn_"]:hover,
+[class*="_selectAllSlot_"]:hover, [class*="_takeOffAll_"]:hover, [class*="_resetBtn_"]:hover {
+  background: rgba(var(--ac), .12) !important;
+  border-color: rgba(var(--ac), .5) !important;
+  color: var(--ac-text) !important;
+}
+[class*="_toggleBtn_"]:active, [class*="_layoutBtn_"]:active { transform: scale(.97); }
+
+/* primary buttons (tutorial "next", trade ready, confirm) */
+[class*="_next_atjhf_"], [class*="_readyBtn_"] {
+  background: linear-gradient(180deg, rgb(var(--ac-soft)), rgb(var(--ac))) !important;
+  color: var(--on-ac) !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 18px rgba(var(--ac), .28) !important;
+  cursor: pointer;
+}
+[class*="_next_atjhf_"]:hover, [class*="_readyBtn_"]:hover { filter: brightness(1.07); }
+[class*="_skip_atjhf_"], [class*="_prev_atjhf_"], [class*="_cancelBtn_"] {
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.04) !important;
+  color: rgba(var(--text), .8) !important;
+  border: 1px solid rgba(var(--u-line), .1) !important;
+  cursor: pointer;
+}
+
+/* ---------- footer stat chips ---------- */
+[class*="_stat_12nud_"] {
+  border-radius: 99px !important;
+  padding: 5px 12px !important;
+  opacity: .72 !important;
+  background: rgba(255,255,255,.035) !important;
+  font-size: .72rem !important;
+}
+[class*="_stat_12nud_"]:hover { opacity: 1 !important; }
+[class*="_statActive_12nud_"] { opacity: 1 !important; border-color: rgba(var(--ac), .5) !important; }
+
+/* ---------- weight meter ---------- */
+[class*="_weightCurrent_"] { font-weight: 700 !important; font-size: .95rem !important; }
+
+/* ---------- search ---------- */
+input[type="text"], input[type="search"], input:not([type]) {
+  font-family: inherit;
+}
+[class*="_search_"] input, [class*="_searchBar_"] {
+  border-radius: 14px !important;
+}
+
+/* ---------- tooltip ---------- */
+[class*="_tooltip_1ymc9_"] {
+  background-color: rgba(var(--glass-strong), .98) !important;
+  border: 1px solid rgba(var(--ac), .4) !important;
+  color: #ece7da !important;
+  border-radius: 12px !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,.6) !important;
+}
+
+/* ---------- toasts (item +/- feed) ---------- */
+[class*="_toast_529cn_"] {
+  border-radius: 14px !important;
+  border: 1px solid rgba(var(--u-line), .09) !important;
+  background: rgba(var(--glass-strong), .92) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.5) !important;
+}
+
+/* ---------- quantity stepper + use button ---------- */
+[class*="_qtyRow_"], [class*="_useWrap_"] button, [class*="_transfer_"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- dialogs / tutorial ---------- */
+[class*="_tooltip_atjhf_"] {
+  background-color: rgba(var(--glass-strong), .98) !important;
+  border: 1px solid rgba(var(--ac), .38) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.6) !important;
+}
+
+/* ---------- motion safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* =====================================================================
+   Layout fixes
+   ===================================================================== */
+/* BUG: last grid row was clipped in the main panel (body 536px < 6 rows).
+   Give both panels enough height and never let them exceed the screen. */
+[class*="_panel_12nud_"] {
+  height: calc(var(--rows, 6) * 92px + 150px) !important;
+  max-height: calc(100vh - 56px);
+}
+[class*="_panel_1la75_"] {
+  height: calc(var(--rows, 6) * 92px + 196px) !important;
+  max-height: calc(100vh - 56px);
+}
+[class*="_body_12nud_"] { overflow-y: auto !important; overflow-x: hidden !important; }
+
+/* =====================================================================
+   Side islands (clothes / settings / weapon slots / maket)
+   ===================================================================== */
+[class*="_island_1uu8s_"] { border-radius: 16px !important; padding: 12px 10px !important; }
+[class*="_titleNormal_1uu8s_"], [class*="_titleMaket_1uu8s_"] {
+  color: rgba(var(--ac-soft), .92) !important;
+  font-size: .72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0;
+}
+[class*="_island_1uu8s_"] button {
+  border-radius: 12px !important;
+  border: 1px solid rgba(var(--u-line), .09) !important;
+  background: rgba(255,255,255,.04) !important;
+  color: rgb(var(--text)) !important;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
+  cursor: pointer;
+}
+[class*="_island_1uu8s_"] button:hover {
+  background: rgba(var(--ac), .12) !important;
+  border-color: rgba(var(--ac), .5) !important;
+  color: var(--ac-text) !important;
+}
+[class*="_island_1uu8s_"] button svg { color: rgb(var(--ac-soft)) !important; }
+
+/* =====================================================================
+   Weight meter: colour-coded blocks, gold when ok? no — status colours
+   ===================================================================== */
+[class*="_block_gsf89_"] { border-radius: 3px !important; }
+
+/* =====================================================================
+   Top search + bottom action bar
+   ===================================================================== */
+[class*="_bar_1rwrv_"] {
+  border-radius: 16px !important;
+  border: 1px solid rgba(var(--u-line), .1) !important;
+}
+[class*="_bar_1rwrv_"] input { color: rgb(var(--text)) !important; font-size: .9rem !important; }
+[class*="_bar_1rwrv_"] input::placeholder { color: rgba(var(--text), .5) !important; }
+[class*="_bar_1rwrv_"]:focus-within {
+  border-color: rgba(var(--ac), .6) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ac), .18), 0 18px 40px rgba(0,0,0,.5) !important;
+}
+[class*="_bar_1rwrv_"] svg { color: rgb(var(--ac)) !important; }
+
+[class*="_useWrap_1cmqn_"] button {
+  border-radius: 14px !important;
+  border: 1px solid rgba(var(--ac), .35) !important;
+  background: rgba(var(--glass-strong), .92) !important;
+  color: var(--ac-text) !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, transform .12s ease !important;
+}
+[class*="_useWrap_1cmqn_"] button:hover { background: rgba(var(--ac), .16) !important; border-color: rgba(var(--ac), .7) !important; }
+[class*="_useWrap_1cmqn_"] button:active { transform: scale(.97); }
+[class*="_useWrap_1cmqn_"] svg, [class*="_useWrap_1cmqn_"] svg * { color: rgb(var(--ac)) !important; stroke: rgb(var(--ac)) !important; }
+
+/* qty stepper buttons: touch-friendly hit area */
+[class*="_qtyStep_"], [class*="_stepper_"] button { min-width: 32px; min-height: 32px; cursor: pointer; }
+
+/* quiet the page backdrop vignette (dev preview only; transparent in game) */
+
+/* =====================================================================
+   PRO POLISH v3 — depth, light, rarity, motion
+   ===================================================================== */
+
+/* soft cinematic vignette so panels read over bright game scenes */
+#root::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(90% 70% at 50% 45%, transparent 35%, rgba(4,4,6,.55) 100%),
+    linear-gradient(180deg, rgba(4,4,6,.35), transparent 22%, transparent 78%, rgba(4,4,6,.45));
+  animation: uFade .35s ease both;
+}
+@keyframes uFade { from { opacity: 0 } to { opacity: 1 } }
+
+/* gradient hairline ring around every glass panel (gold -> clear -> gold) */
+[class*="_panel_12nud_"]::after, [class*="_panel_1la75_"]::after, [class*="_island_1uu8s_"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(155deg, rgba(var(--ac), .55), rgba(var(--ac), 0) 28%, rgba(var(--ac), 0) 72%, rgba(var(--ac), .28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+[class*="_panel_12nud_"], [class*="_panel_1la75_"], [class*="_island_1uu8s_"],
+[class*="_useWrap_"] , [class*="_panel_1faq0_"] { position: fixed; }
+
+/* ---------- slots: icon stage, glow, rarity underline ---------- */
+[class*="_slot_ccyu9_"][class*="_filled_"] {
+  background-image:
+    radial-gradient(70% 60% at 50% 36%, rgba(var(--diff-color), .16), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 55%) !important;
+  box-shadow:
+    inset 0 -2px 0 rgba(var(--diff-color), .75),
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 4px 10px rgba(0,0,0,.35) !important;
+}
+[class*="_slot_ccyu9_"][class*="_filled_"] img {
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.6));
+  transition: transform .2s var(--u-ease), filter .2s ease;
+}
+[class*="_slot_ccyu9_"][class*="_filled_"]:hover img {
+  transform: scale(1.1) translateY(-1px);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 8px rgba(var(--diff-color), .55));
+}
+/* light sweep on hover */
+[class*="_slot_ccyu9_"][class*="_filled_"]:hover {
+  background-image:
+    radial-gradient(70% 60% at 50% 36%, rgba(var(--ac), .22), transparent 70%),
+    linear-gradient(115deg, transparent 35%, rgba(255,255,255,.07) 50%, transparent 65%) !important;
+}
+[class*="_slot_ccyu9_"][class*="_empty_"]:hover {
+  border-color: rgba(var(--ac), .3) !important;
+  background-color: rgba(var(--ac), .04) !important;
+}
+[class*="_slot_ccyu9_"][class*="_selected_"] {
+  border-color: rgb(var(--ac)) !important;
+  box-shadow: 0 0 0 2px rgba(var(--ac), .4), 0 0 22px rgba(var(--ac), .35) !important;
+}
+
+/* big counts get a gold pill */
+[class*="_count_ccyu9_"] { min-width: 20px; text-align: center; backdrop-filter: blur(4px); }
+
+/* ---------- weight meter: glowing segments ---------- */
+[class*="_block_gsf89_"] {
+  width: 10px !important; height: 6px !important;
+  background: rgba(255,255,255,.07) !important;
+  transition: background-color .25s ease, box-shadow .25s ease !important;
+}
+[class*="_blockLit_gsf89_"] {
+  background: linear-gradient(180deg, rgba(var(--tone-color), 1), rgba(var(--tone-color), .7)) !important;
+  box-shadow: 0 0 8px rgba(var(--tone-color), .6) !important;
+}
+[class*="_weightCurrent_gsf89_"] { text-shadow: 0 0 14px rgba(var(--tone-color), .45) !important; }
+[class*="_weightMax_gsf89_"], [class*="_weightUnit_gsf89_"] { opacity: .6; }
+
+/* ---------- headers ---------- */
+[class*="_header_12nud_"], [class*="_header_1la75_"] { padding-bottom: 14px !important; }
+[class*="_header_1la75_"] [class*="_title"], [class*="_headerTitle_"] {
+  font-weight: 800 !important; font-size: 1.05rem !important; letter-spacing: -.01em;
+  background: linear-gradient(180deg, #fff, rgb(var(--ac-soft)));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* ---------- search bar: hero element ---------- */
+[class*="_bar_1rwrv_"] {
+  min-width: 380px !important;
+  background: rgba(var(--glass-strong), .78) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+
+/* ---------- use / qty dock ---------- */
+[class*="_useWrap_1cmqn_"] button {
+  background: linear-gradient(180deg, rgba(var(--ac), .22), rgba(var(--ac), .08)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.5), 0 0 0 1px rgba(var(--ac), .2) inset !important;
+}
+[class*="_qtyRow_"] { gap: 6px; }
+
+/* ---------- toasts: gold rail, calmer ---------- */
+[class*="_toast_529cn_"] { border-left: 3px solid rgb(var(--ac)) !important; }
+
+/* ---------- footer / chips ---------- */
+[class*="_footer_12nud_"] { border-top: 1px solid rgba(var(--u-line), .06); padding-top: 10px; }
+
+/* ---------- panel intro: spring + sheen ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [class*="_panel_12nud_"], [class*="_panel_1la75_"] { will-change: transform, opacity; }
+  [class*="_panel_12nud_"]::before, [class*="_panel_1la75_"]::before { animation: uSheen 1.1s .15s ease-out 1 both; }
+}
+@keyframes uSheen { from { opacity: 0; transform: translateX(-30%) } to { opacity: 1; transform: none } }
+
+/* =====================================================================
+   REDESIGN v4 — Tactical HUD (thin lines, corner brackets, tech ticks)
+   Style basis: HUD / FUI. Contrast and focus rules kept from v1-v3.
+   ===================================================================== */
+:root {
+  --u-bracket: 16px;           /* corner bracket length */
+  --u-tick: 7px;               /* slot tick length */
+  --u-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Courier New", monospace;
+  --rf: .6;                    /* sharper corners overall */
+}
+
+/* numbers = monospaced data readouts */
+[class*="_count_"], [class*="_weightCurrent_"], [class*="_weightMax_"], [class*="_weightDivider_"],
+[class*="_tabCount_"], [class*="_itemCountValue_"], [class*="_qtyInput_"], [class*="_statValue_"] {
+  font-family: var(--u-mono) !important;
+  letter-spacing: .02em;
+}
+
+/* ---------- panels: grid texture + four gold corner brackets ---------- */
+[class*="_panel_12nud_"], [class*="_panel_1la75_"], [class*="_island_1uu8s_"] {
+  border-radius: 6px !important;
+  background:
+    /* corner brackets (TL, TR, BL, BR) */
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) top left / var(--u-bracket) 2px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) top left / 2px var(--u-bracket) no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) top right / var(--u-bracket) 2px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) top right / 2px var(--u-bracket) no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) bottom left / var(--u-bracket) 2px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) bottom left / 2px var(--u-bracket) no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) bottom right / var(--u-bracket) 2px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) bottom right / 2px var(--u-bracket) no-repeat,
+    /* faint blueprint grid */
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px) 0 0 / 24px 100%,
+    /* warm light from the top corner */
+    radial-gradient(120% 55% at 100% 0%, rgba(var(--ac), .10), transparent 60%),
+    rgba(var(--glass), .88) !important;
+  border: 1px solid rgba(var(--ac), .16) !important;
+  box-shadow: 0 28px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.7), 0 0 40px rgba(var(--ac), .05) !important;
+}
+/* the v3 gradient ring is replaced by brackets */
+[class*="_panel_12nud_"]::after, [class*="_panel_1la75_"]::after, [class*="_island_1uu8s_"]::after { display: none !important; }
+/* top hairline becomes a scan line that sweeps once on open */
+[class*="_panel_12nud_"]::before, [class*="_panel_1la75_"]::before {
+  left: 0 !important; right: 0 !important; height: 2px !important;
+  background: linear-gradient(90deg, transparent, rgba(var(--ac), .9) 50%, transparent) !important;
+  animation: uScan 1.1s .1s ease-out 1 both !important;
+}
+@keyframes uScan { 0% { transform: translateY(0); opacity: 0 } 12% { opacity: 1 } 100% { transform: translateY(560px); opacity: 0 } }
+
+/* header: label + gold underline accent */
+[class*="_header_12nud_"], [class*="_header_1la75_"] {
+  position: relative;
+  border-bottom: 1px solid rgba(var(--ac), .18) !important;
+}
+[class*="_header_12nud_"]::after, [class*="_header_1la75_"]::after {
+  content: ""; position: absolute; right: 0; bottom: -1px; width: 56px; height: 2px; background: rgb(var(--ac));
+}
+
+/* ---------- slots: HUD cells with tick marks ---------- */
+[class*="_slot_ccyu9_"] { border-radius: 4px !important; }
+[class*="_slot_ccyu9_"][class*="_filled_"] {
+  background:
+    linear-gradient(rgba(var(--ac), .7), rgba(var(--ac), .7)) top left / var(--u-tick) 1px no-repeat,
+    linear-gradient(rgba(var(--ac), .7), rgba(var(--ac), .7)) top left / 1px var(--u-tick) no-repeat,
+    linear-gradient(rgba(var(--ac), .7), rgba(var(--ac), .7)) bottom right / var(--u-tick) 1px no-repeat,
+    linear-gradient(rgba(var(--ac), .7), rgba(var(--ac), .7)) bottom right / 1px var(--u-tick) no-repeat,
+    radial-gradient(70% 60% at 50% 38%, rgba(var(--diff-color), .20), transparent 72%),
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 50%),
+    rgba(var(--slot-bg), .9) !important;
+  border-color: rgba(var(--ac), .14) !important;
+  box-shadow: inset 0 -3px 0 -1px rgba(var(--diff-color), .85), 0 6px 14px rgba(0,0,0,.4) !important;
+}
+[class*="_slot_ccyu9_"][class*="_filled_"]:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgb(var(--ac)) !important;
+  background:
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) top left / 12px 2px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) top left / 2px 12px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) bottom right / 12px 2px no-repeat,
+    linear-gradient(rgb(var(--ac)), rgb(var(--ac))) bottom right / 2px 12px no-repeat,
+    radial-gradient(70% 60% at 50% 38%, rgba(var(--ac), .28), transparent 72%),
+    rgba(var(--slot-bg), .95) !important;
+  box-shadow: 0 0 0 1px rgba(var(--ac), .35), 0 10px 26px rgba(0,0,0,.55), 0 0 22px rgba(var(--ac), .22) !important;
+}
+[class*="_slot_ccyu9_"][class*="_empty_"] {
+  background:
+    radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1.5px) center / 12px 12px,
+    rgba(var(--slot-bg), .3) !important;
+  border: 1px dashed rgba(255,255,255,.07) !important;
+}
+[class*="_count_ccyu9_"], [class*="_count_czw55_"], [class*="_count_gd9lg_"] { border-radius: 3px !important; background: rgba(var(--ac), .92) !important; color: var(--on-ac) !important; border: 0 !important; font-weight: 700 !important; }
+
+/* ---------- tabs: underline style ---------- */
+[class*="_tabs_1la75_"] { background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(255,255,255,.08) !important; border-radius: 0 !important; padding: 0 !important; }
+[class*="_tab_1la75_"] { border-radius: 0 !important; border: 0 !important; border-bottom: 2px solid transparent !important; padding: 10px 12px !important; }
+[class*="_tab_1la75_"][class*="_tabActive_"] {
+  background: linear-gradient(180deg, transparent, rgba(var(--ac), .12)) !important;
+  border-bottom-color: rgb(var(--ac)) !important; color: var(--ac-text) !important; box-shadow: none !important;
+}
+
+/* ---------- controls: squarer, thin ---------- */
+[class*="_toggleBtn_"], [class*="_layoutBtn_"], [class*="_linkBtn_"], [class*="_selectAllSlot_"],
+[class*="_takeOffAll_"], [class*="_resetBtn_"], [class*="_island_1uu8s_"] button, [class*="_useWrap_1cmqn_"] button {
+  border-radius: 4px !important;
+}
+[class*="_stat_12nud_"] { border-radius: 4px !important; }
+[class*="_bar_1rwrv_"] { border-radius: 6px !important; border-color: rgba(var(--ac), .3) !important; }
+[class*="_toast_529cn_"] { border-radius: 4px !important; }
+[class*="_tooltip_1ymc9_"], [class*="_tooltip_atjhf_"] { border-radius: 6px !important; }
+
+/* weight meter: slim segmented line */
+[class*="_block_gsf89_"] { width: 12px !important; height: 4px !important; border-radius: 1px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="_panel_12nud_"]::before, [class*="_panel_1la75_"]::before { animation: none !important; opacity: 0 !important; }
+}
+
+
+/* ===== v5: auto-recolor of hard-coded purple (clothes manager, badges) to the accent token ===== */
+._count_1qg1y_40{color:rgb(var(--ac))d9;background-color:rgb(var(--ac))1a;border:1px solid rgba(var(--ac),.3)}
+._statPurple_12nud_605._statActive_12nud_583{background-color:rgb(var(--ac))33;border-color:rgb(var(--ac))a6;box-shadow:0 0 12px rgb(var(--ac))4d}
+._statPurple_12nud_605{background-color:rgb(var(--ac))14;border-color:rgb(var(--ac))38}
+._compChip_1aopj_243._chipActive_1aopj_263{border-color:rgb(var(--ac))bf;background-color:rgb(var(--ac))38;box-shadow:0 0 12px rgb(var(--ac))40}
+._button_19jew_1:hover{border-color:rgb(var(--ac))80;box-shadow:0 8px 32px #0000008c,0 0 26px rgb(var(--ac))66}
+._badge_1ble5_153{background-color:rgb(var(--ac))1f;border:1px solid rgba(var(--ac),.3)}
+._toggleActive_1ble5_317{background-color:rgb(var(--ac))29;border-color:rgb(var(--ac))6b;box-shadow:0 0 14px rgb(var(--ac))2e}
+._active_1j8cc_127{background-color:rgb(var(--ac))24;border-color:rgb(var(--ac))6b;box-shadow:0 0 16px rgb(var(--ac))29}
+._count_1j8cc_215{background-color:rgb(var(--ac))1f;border:1px solid rgba(var(--ac),.28)}
+._card_1lplb_185:hover{border-color:rgb(var(--ac))66;box-shadow:0 4px 18px #00000059,0 0 20px rgb(var(--ac))47}
+._cardWorn_1lplb_255{border-color:rgb(var(--ac))b3;box-shadow:0 0 0 1px rgb(var(--ac))8c,0 0 18px rgb(var(--ac))52}
+._cardFallback_1lplb_325{background-color:rgb(var(--ac))2e}
+._wornBadge_1lplb_363{background-color:rgb(var(--ac))f2}
+._spinner_1lplb_479{border:3px solid rgba(var(--ac),.25)}
+._bigSpinner_1lplb_507{border:3px solid rgba(var(--ac),.22)}
+._create_1ccdm_327{background-color:rgb(var(--ac))0f;border:1px dashed rgba(var(--ac),.45)}
+._create_1ccdm_327:hover{background-color:rgb(var(--ac))24;border-color:rgb(var(--ac))b3}
+._back_1ccdm_491:hover{background-color:rgb(var(--ac))24;border-color:rgb(var(--ac))6b}
+._contentFallback_1ccdm_667{background-color:rgb(var(--ac))2e}
+._wear_1ccdm_723{background-color:rgb(var(--ac))d9;border:1px solid rgba(var(--ac),.5)}
+._wear_1ccdm_723:hover{background-color:rgb(var(--ac))}
+._bigSpinner_1ccdm_853{border:3px solid rgba(var(--ac),.22)}
+._corner_iixl8_23{border-color:rgb(var(--ac))73}
+._input_zyjan_137:focus{border-color:rgb(var(--ac))80;box-shadow:0 0 14px rgb(var(--ac))33}
+._confirm_zyjan_271{background-color:rgb(var(--ac))d9;border-color:rgb(var(--ac))80}
+._confirm_zyjan_271:hover{background-color:rgb(var(--ac))}
+._wearingSpinner_fkgen_69{border:2px solid rgba(var(--ac),.25)}
+
+/* header: breathing room between weight meter and select-all (they touched) */
+[class*="_headerRight_1la75_"] { gap: 16px; align-items: center !important; }
+
+/* item names: keep the bundle's marquee (scrolls long names); only tune the size */
+[class*="_label_ccyu9_"], [class*="_label_czw55_"] { font-size: .68rem !important; }
+
+/* tab focus ring drawn inside the tab (was a floating double box) */
+[class*="_tab_1la75_"]:focus-visible { outline-offset: -4px !important; outline-width: 1px !important; }
+
+/* settings dialog: selected theme chip / sliders follow the accent */
+[class*="_themeChip"][class*="Active"], [class*="_themeChip"][aria-pressed="true"] { border-color: rgb(var(--ac)) !important; }
+
+
+/* ===== language switch (injected into Settings by i18n.js) ===== */
+#uinv-lang { margin: 0 0 18px; }
+#uinv-lang .uinv-lang-title { font-size: .85rem; font-weight: 700; margin-bottom: 10px; color: rgb(var(--text)); }
+#uinv-lang .uinv-lang-title span { opacity: .55; font-weight: 500; }
+#uinv-lang .uinv-lang-opts { display: flex; gap: 8px; }
+#uinv-lang button {
+  flex: 1; padding: 9px 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; font-size: .85rem;
+  color: rgba(var(--text), .85); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+#uinv-lang button:hover { background: rgba(var(--ac), .12); border-color: rgba(var(--ac), .5); color: var(--ac-text); }
+#uinv-lang button.on { background: rgba(var(--ac), .16); border-color: rgb(var(--ac)); color: var(--ac-text); }
+
+/* LTR (English) tuning */
+html[data-lang="en"] body { font-family: "Inter", "Vazirmatn", system-ui, sans-serif; }
+
+/* English: inputs must be LTR (placeholder ellipsis was jumping to the left) */
+html[data-lang="en"] input { direction: ltr; text-align: left; }
+
+/* "Use" dock icon was still the old blue */
+[class*="_box_aqt96_"] [class*="_icon_aqt96_"] { color: rgb(var(--ac)) !important; }
+[class*="_box_aqt96_"] { border-radius: 6px !important; border: 1px solid rgba(var(--ac), .35) !important; }
