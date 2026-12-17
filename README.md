@@ -5,7 +5,8 @@
 A fast, tactical inventory for FiveM / VMP roleplay servers. English by default, with a Persian (RTL) option in Settings.
 
 ## Video
-⬇️ [Download the video](https://github.com/ArshiaRahnama/Unique_Inventory/releases/download/v1.0.0/Unique_Inventory.mp4)
+▶️ [Watch on Aparat](https://aparat.com/v/oujheu7)
+⬇️ [Download MP4](https://github.com/ArshiaRahnama/Unique_Inventory/releases/download/v1.0.0/Unique_Inventory.mp4)
 
 ## Features
 - Drag & drop grid, weapon and replica slots, live weight meter, quick-use dock
