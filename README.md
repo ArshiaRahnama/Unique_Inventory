@@ -5,7 +5,7 @@
 A fast, tactical inventory for FiveM / VMP roleplay servers. English by default, with a Persian (RTL) option in Settings.
 
 ## Video
-[![Watch the video](docs/screenshots/00-hero.jpg)](https://github.com/ArshiaRahnama/Unique_Inventory/releases/download/v1.0/Unique_Inventory.mp4)
+[![Watch the video]](https://github.com/ArshiaRahnama/Unique_Inventory/releases/download/v1.0/Unique_Inventory.mp4)
 
 ⬇️ Click the image to download the video
 ## Features
